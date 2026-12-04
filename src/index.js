@@ -44,6 +44,11 @@ export default async function (api) {
 
     boots.push(usePinia ? 'auth-pinia' : 'auth-vuex')
 
+    // Chat com IA: só quando ligado no hub.config.js (precisa vir depois do auth).
+    if (hubConfig?.chat?.enabled) {
+      boots.push('chat')
+    }
+
     boots.forEach(boot => {
       quasar.boot.push(`~@appnave/quasar-app-extension-hub/src/boot/${boot}.js`)
     })
@@ -74,6 +79,13 @@ export default async function (api) {
       viteConf.optimizeDeps.include.push(...[
         'humps'
       ])
+
+      // Chat: a extensão entra como código-fonte (.vue e alias do Asteroid);
+      // a AI SDK, que tem dependências em CommonJS, é pré-empacotada.
+      if (hubConfig?.chat?.enabled) {
+        viteConf.optimizeDeps.include.push('ai', '@ai-sdk/vue')
+        viteConf.optimizeDeps.exclude = [...(viteConf.optimizeDeps.exclude || []), '@appnave/quasar-app-extension-hub']
+      }
     })
 
     return
