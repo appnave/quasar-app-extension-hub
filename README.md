@@ -283,6 +283,99 @@ As permissões internamente são convertidas para `camelCase`, tanto a action qu
 can('otherPermission', { action: 'viewContract' })
 ```
 
+## Chat com IA (assistente)
+
+Página de chat com IA que abre em overlay a partir de um botão no menu lateral. A parte visual é o `QasChat` do Asteroid (`>= 4.0.0-beta.5`). A extensão liga o componente às rotas de conversa (na base URL do produto) e ao Worker do chat, que é quem chama a IA.
+
+Só aparece para super usuário ou para quem tem a permissão `hub.mcp_access` na empresa mãe atual (`companyPermissions` do `/me`).
+
+### Ativando em um módulo
+
+**1. Ligar no `hub.config.js`:**
+
+```js
+export default {
+  // ...
+  chat: {
+    enabled: true,
+    module: 'vendas', // hub | vendas | crm | cadastros | minutas | relacionamento | assistencia
+    apiUrl: '' // opcional; padrão: SERVER_BASE_URL (ou a env CHAT_API_URL)
+  }
+}
+```
+
+O Worker é escolhido pelo `ENVIRONMENT` que o front já define: `local` usa o Worker da máquina (`http://localhost:8787`); os outros ambientes usam o Worker publicado, único para todos. Para forçar outro endereço, informe `chat.workerUrl`. Sem URL, o chat fica desligado (aviso no console), sem afetar o resto do app.
+
+Enquanto o back não tem as rotas de conversa, use `apiUrl: 'http://localhost:8787/mock-api'` (back simulado do Worker) ou a env `CHAT_API_URL`, declarada no `defineEnv` do `quasar.config.js`.
+
+**2. Adicionar a rota** nos `children` da rota do layout principal (`src/router/routes.js`):
+
+```js
+import { createChatRoutes } from 'hub/chat'
+
+const routes = [
+  {
+    path: '/',
+    component: () => import('layouts/MainLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      ...createChatRoutes(),
+      // ...rotas atuais
+    ]
+  }
+]
+```
+
+**3. Colocar o botão no menu** (`src/layouts/MainLayout.vue`), pela prop `bottomListItems` do `QasAppMenu`:
+
+```js
+import { useHubChat } from 'hub/chat'
+
+const { chatMenuItems } = useHubChat()
+
+const appMenuProps = computed(() => ({
+  // ...props atuais
+  bottomListItems: [...chatMenuItems.value]
+}))
+```
+
+Em options API, chame `useHubChat()` dentro do `setup()` e devolva `chatMenuItems`.
+
+### No nave-hub-client (sem a extensão)
+
+Instale o pacote só como dependência (`npm i @appnave/quasar-app-extension-hub`, sem `quasar ext add`) e importe de `@appnave/quasar-app-extension-hub/chat`:
+
+```js
+// src/boot/chat.js
+import { createChat } from '@appnave/quasar-app-extension-hub/chat'
+
+export default ({ app }) => {
+  const store = useAuthStore() // store do próprio front
+
+  app.use(createChat({
+    apiUrl: import.meta.env.SERVER_BASE_URL,
+    module: 'hub',
+    getToken: () => store.accessToken,
+    getUser: () => store.user
+  }))
+}
+```
+
+A rota (`createChatRoutes({ requiresAuth: true })`) e o botão (`useHubChat`) seguem os passos 2 e 3.
+
+### O que fica disponível em `hub/chat`
+
+| Export | Para quê |
+| --- | --- |
+| `createChat(options)` | Plugin com a configuração (`apiUrl`, `module`, `getToken`, `getUser`, `workerUrl?`, `environment?`, `shortcuts?`) |
+| `createChatRoutes(meta?)` | Rota `HubChat` em `/assistente/:chatId?`, com `meta.useOverlay`; sem chat ligado ou sem permissão, redireciona para `/` |
+| `useHubChat()` | `chatMenuItems` (vazio sem permissão), `canUseChat` e `openChat()` |
+| `useChatSession()` | Estado e ações da página, para montar uma tela própria |
+| `canUseChat(user)` | Regra de permissão do chat |
+| `HubChatPage` | A página pronta |
+
+A pasta `src/chat` não importa nada do boot nem da store da extensão: tudo chega pelo `createChat`.
+
 ## Funções globais
 
 Esta extensão também verifica se o usuário possui ou não permissões para visualizar o conteúdo com a função `$can`

@@ -51,6 +51,31 @@ export default {
   },
 
   /**
+   * Chat com IA (assistente). Desligado por padrão.
+   */
+  chat: {
+    /**
+     * @type {boolean=false} enabled - liga o boot do chat (rota e item do menu continuam no módulo)
+     */
+    enabled: false,
+
+    /**
+     * @type {'hub'|'vendas'|'crm'|'cadastros'|'minutas'|'relacionamento'|'assistencia'} module - módulo gravado na conversa
+     */
+    module: '',
+
+    /**
+     * @type {string} workerUrl - opcional. Padrão: Worker local (ENVIRONMENT=local) ou o Worker publicado.
+     */
+    workerUrl: '',
+
+    /**
+     * @type {string} apiUrl - base URL das rotas de conversa. Padrão: `SERVER_BASE_URL`. A env `CHAT_API_URL` tem prioridade.
+     */
+    apiUrl: ''
+  },
+
+  /**
    * @type {object} defaultFilters - usado para deixar dinâmico e personalizável o filtro padrão salvo no storage.
    */
   defaultFilters: {}

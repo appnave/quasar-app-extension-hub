@@ -1,11 +1,20 @@
 {
   "name": "@appnave/quasar-app-extension-hub",
-  "version": "3.4.0-beta.6",
+  "version": "3.4.0-beta.7-alpha.0",
   "description": "",
   "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./chat": "./src/chat/index.js",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src"
+  ],
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "vitest run"
   },
   "repository": {
     "type": "git",
@@ -18,8 +27,17 @@
   },
   "homepage": "https://github.com/appnave/quasar-app-extension-hub#readme",
   "dependencies": {
+    "@ai-sdk/vue": "^4.0.190",
     "@bildvitta/composables": "^1.0.0-beta.12",
     "@bildvitta/store-adapter": "^1.0.0",
-    "humps": "^2.0.1"
+    "ai": "^7.1.0",
+    "humps": "^2.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "axios": "^1.22.0",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.47"
   }
 }

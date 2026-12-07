@@ -2,6 +2,14 @@
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em Keep a Changelog, e este projeto adere ao Semantic Versioning.
 
+## Não publicado
+### Adicionado
+- Adicionado chat com IA (`src/chat`): página `HubChatPage` em overlay usando o `QasChat` do Asteroid, item de menu (`useHubChat`), rota (`createChatRoutes`) e configuração independente da store (`createChat`), exportados em `hub/chat` e `@appnave/quasar-app-extension-hub/chat`.
+- Adicionado boot `chat`, registrado com `chat.enabled` no `hub.config.js`.
+- Adicionadas as dependências `ai`, `@ai-sdk/vue` e `zod`.
+- Adicionado campo `exports` no `package.json` (inclui `./chat` e mantém `./src/*`).
+- Adicionados testes com `vitest` (`npm test`).
+
 ## 3.4.0-beta.6
 ### Adicionado
 - Adicionado evento `setUser` no `set-message-event.js` para setar o usuário na store.
